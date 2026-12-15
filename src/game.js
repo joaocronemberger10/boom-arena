@@ -2,7 +2,7 @@
 // game.js — Ponto de entrada: cena, câmera, luzes, regras e laço principal.
 //
 // Estados do jogo:
-//   menu        tela inicial (arena ao fundo)
+//   menu        tela inicial
 //   playing     partida em andamento
 //   paused      pausado
 //   levelclear  fase concluída (aguardando "Próxima fase")
@@ -68,7 +68,7 @@ class Game {
 
     // Partículas: fogo (brilho aditivo) e destroços dos blocos (normal).
     const n = CONFIG.MAX_PARTICLES;
-    this.fire = new ParticleSystem(this.scene, { count: n, size: 0.42, additive: true });
+    this.fire = new ParticleSystem(this.scene, { count: n, size: 0.31, additive: true });
     this.debris = new ParticleSystem(this.scene, { count: Math.floor(n / 2), size: 0.22, additive: false });
 
     // Clarão das explosões (uma única luz reaproveitada).
@@ -86,7 +86,7 @@ class Game {
     this.clock = new THREE.Clock();
 
     this._bindUI();
-    this.loadLevel(1);            // arena de fundo para a tela inicial
+    this.loadLevel(1);
     this.ui.setMuted(this.audio.muted);
     this.ui.show('menu', { best: this.best });
 
@@ -114,7 +114,7 @@ class Game {
 
   _setupScene() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x161a36);
+    this.scene.background = new THREE.Color(0x000000);
 
     this.camera = new THREE.PerspectiveCamera(CONFIG.CAMERA_FOV, 1, 0.5, 120);
     this.cameraBase = new THREE.Vector3();    // posição da câmera mostrando a arena inteira
@@ -128,9 +128,12 @@ class Game {
     this._v3 = new THREE.Vector3();
 
     // Luz ambiente suave (céu/chão) + sol com sombras suaves.
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x5a6bb5, 1.15));
-    const sol = new THREE.DirectionalLight(0xfff2dc, 2.1);
-    sol.position.set(-6, 16, 7);
+    this.scene.add(new THREE.HemisphereLight(0xe1efff, 0x998ab0, 1.18));
+    const sol = new THREE.DirectionalLight(0xffe4bf, 2.35);
+    sol.position.set(-7, 13, -6);
+    const rim = new THREE.DirectionalLight(0x98cdff, 1.15);
+    rim.position.set(6, 5, 9);
+    this.scene.add(rim);
     sol.castShadow = true;
     sol.shadow.mapSize.set(CONFIG.SHADOW_MAP_SIZE, CONFIG.SHADOW_MAP_SIZE);
     const s = sol.shadow.camera;
@@ -281,7 +284,6 @@ class Game {
     // Conteúdo da fase (cenário, rivais, monstros, dificuldade): veja levelSetup() em config.js.
     const setup = this.setup = levelSetup(level);
     this.map.setTheme(setup.theme);
-    this.scene.background.set(setup.theme.background);
     const qtd = setup.rivals.length + setup.monsters.length;
     const nascimentos = this.map.generate(qtd, setup.blockDensity);
     this.enemies.spawn(nascimentos, setup);
@@ -309,7 +311,6 @@ class Game {
     const tema = THEMES.find((t) => t.name === BOSSES[(n - 1) % BOSSES.length].tema) || base.theme;
     this.setup = { ...base, theme: tema, rivals: [], monsters: [] };
     this.map.setTheme(tema);
-    this.scene.background.set(tema.background);
     const [lugar] = this.map.generate(1, 0.22);
     this.hazards.setup(null);
     this.bosses.spawn(n, lugar.col, lugar.row);
@@ -466,9 +467,9 @@ class Game {
     for (const c of cells) {
       this.map.cellToWorld(c.col, c.row, p);
       this.fire.emit(p.x, 0.35, p.z, {
-        count: c.dx === 0 && c.dz === 0 ? 14 : 7,
+        count: c.dx === 0 && c.dz === 0 ? 32 : 17,
         colors: bomb.type === 'pierce' ? [0xe9dcff, 0xb48cff, 0x7a2fd0] : [0xffe27a, 0xffa530, 0xff5a1f, 0xff3b1f],
-        speed: 2.2, up: 2.6, life: 0.6, gravity: 3, spread: 0.6,
+        speed: 2.65, up: 3.4, life: 0.68, gravity: 3, spread: 0.6,
       });
     }
   }
@@ -537,8 +538,7 @@ class Game {
     if (this.state === 'playing') {
       this._update(dt);
     } else if (this.state === 'menu') {
-      // Na tela inicial os inimigos passeiam pela arena ao fundo.
-      this.enemies.update(dt, { canEnter: (c, r) => this.canEnter(c, r), bombs: null, danger: null, player: null });
+      return; // A capa já ocupa a tela toda.
     }
 
     if (this.state !== 'paused') {
@@ -726,14 +726,16 @@ class Game {
   }
 
   /**
-   * Câmera: na tela inicial mostra a arena inteira; durante a partida se
+   * Câmera: durante a partida se
    * aproxima (CAMERA_ZOOM) e acompanha o jogador, sem passar das bordas.
    */
   _updateCamera(dt) {
     const cam = this.camera;
     const jogando = this.state !== 'menu';
     const retrato = window.innerHeight > window.innerWidth;
-    const zoomJogo = retrato ? CONFIG.CAMERA_ZOOM_PORTRAIT : CONFIG.CAMERA_ZOOM;
+    const compact = this.input.isTouch && window.innerHeight <= 520;
+    const landscapeZoom = compact ? CONFIG.CAMERA_ZOOM_MOBILE : CONFIG.CAMERA_ZOOM;
+    const zoomJogo = retrato ? CONFIG.CAMERA_ZOOM_PORTRAIT : landscapeZoom;
     const zoomAlvo = jogando ? zoomJogo : 1;
     const k = 1 - Math.exp(-dt * CONFIG.CAMERA_FOLLOW);
     this.zoom += (zoomAlvo - this.zoom) * k;
@@ -744,7 +746,7 @@ class Game {
     this.camTarget.x += (alvo.x - this.camTarget.x) * k;
     this.camTarget.z += (alvo.z - this.camTarget.z) * k;
 
-    // Inclinação: vai da vista de cima (tela inicial) para uma vista mais de
+    // Inclinação: vai da vista de cima para uma vista mais de
     // frente durante a partida, acompanhando o zoom.
     const p = zoomJogo > 1 ? Math.min(1, Math.max(0, (this.zoom - 1) / (zoomJogo - 1))) : 0;
     const tilt = THREE.MathUtils.degToRad(CONFIG.CAMERA_TILT + (CONFIG.CAMERA_PLAY_TILT - CONFIG.CAMERA_TILT) * p);

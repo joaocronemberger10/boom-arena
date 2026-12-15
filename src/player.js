@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CONFIG, PLAYER_MODEL_PATH, PLAYER_SCALE } from './config.js';
+import { playerMarker } from './stadium.js';
 import { GridMover } from './mover.js';
 import { normalizeModel } from './model.js';
 
@@ -26,7 +27,8 @@ export class Player {
     this.root = new THREE.Group();
     this.pivot = new THREE.Group();
     this.pivot.rotation.order = 'YXZ';
-    this.root.add(this.pivot);
+    this.marker = playerMarker();
+    this.root.add(this.pivot, this.marker);
     scene.add(this.root);
 
     this.visual = this._buildPlaceholder();
@@ -193,6 +195,8 @@ export class Player {
   // --------------------------------------------------------------- animação
 
   _animate(dt) {
+    this.marker.visible = !this.dead;
+    this.marker.position.set(0, CONFIG.PLAYER_HEIGHT + .32 + .045 * Math.sin(this.animTime * 5), -.23);
     if (this.mixer) this.mixer.update(dt);
 
     // Vira suavemente na direção do movimento (pelo caminho mais curto).

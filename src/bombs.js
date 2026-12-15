@@ -9,11 +9,13 @@
 // ============================================================================
 import * as THREE from 'three';
 import { CONFIG, DIRS } from './config.js';
+import { texture, glow } from './stadium.js';
+import { flameMaterial } from './flame.js';
 import { CELL } from './map.js';
 
 /** Aparência de cada tipo. */
 const LOOK = {
-  normal: { color: 0x23284a, scale: 1 },
+  normal: { color: 0x15192d, scale: 1 },
   remote: { color: 0x1d5fd1, scale: 1 },
   pierce: { color: 0x7a2fd0, scale: 1 },
   mega: { color: 0xc2351d, scale: 1.25 },
@@ -44,10 +46,18 @@ export class BombManager {
     this.matBocal = new THREE.MeshStandardMaterial({ color: 0x8b93c9, roughness: 0.4 });
     this.matFaisca = new THREE.MeshBasicMaterial({ color: 0xffe066 });
     this.matLuz = new THREE.MeshBasicMaterial({ color: 0xff3030 });
-    this.geoChama = new THREE.IcosahedronGeometry(0.5, 1);
-    this.matChama = new THREE.MeshBasicMaterial({ color: 0xff9a1f });
-    this.matNucleo = new THREE.MeshBasicMaterial({ color: 0xfff3a6 });
-    this.matChamaAzul = new THREE.MeshBasicMaterial({ color: 0xb48cff });
+    this.geoChama = new THREE.IcosahedronGeometry(0.5, 7);
+    this.matChama = flameMaterial(0xff3700);
+    this.matNucleo = flameMaterial(0xff8800);
+    this.matChamaAzul = flameMaterial(0x772aff);
+    const halo = texture(64, glow);
+    this.matPavio = new THREE.SpriteMaterial({
+      map: halo, color: 0xff9616, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    this.geoHalo = new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2);
+    this.matHalo = new THREE.MeshBasicMaterial({
+      map: halo, color: 0xff6600, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
   }
 
   get count() { return this.bombs.length; }
@@ -115,6 +125,9 @@ export class BombManager {
     } else {
       faisca = new THREE.Mesh(this.geoFaisca, this.matFaisca);
       faisca.position.y = 0.47;
+      const spark = new THREE.Sprite(this.matPavio);
+      spark.scale.setScalar(.68);
+      faisca.add(spark);
     }
     mesh.add(faisca);
     if (type === 'pierce') {
@@ -263,6 +276,9 @@ export class BombManager {
     const centro = dx === 0 && dz === 0;
     const mat = centro ? this.matNucleo : (bomb.type === 'pierce' ? this.matChamaAzul : this.matChama);
     const mesh = new THREE.Mesh(this.geoChama, mat);
+    const halo = new THREE.Mesh(this.geoHalo, this.matHalo);
+    halo.position.y = -.39;
+    mesh.add(halo);
     this.map.cellToWorld(col, row, mesh.position);
     mesh.position.y = 0.35;
     mesh.scale.setScalar(0.01);

@@ -96,9 +96,10 @@ export const CONFIG = {
   // --- Visual / desempenho ---------------------------------------------------
   CAMERA_FOV: 30,
   CAMERA_TILT: 68,              // inclinação da câmera em graus (90 = totalmente de cima)
-  CAMERA_ZOOM: 1.9,             // aproximação durante a partida (1 = arena inteira na tela)
-  CAMERA_ZOOM_PORTRAIT: 2.3,    // aproximação com o celular em pé (tela estreita)
-  CAMERA_PLAY_TILT: 57,         // inclinação durante a partida (menor = vê mais o rosto dos bonecos)
+  CAMERA_ZOOM: 1.08,             // aproximação durante a partida (1 = arena inteira na tela)
+  CAMERA_ZOOM_MOBILE: 1.38,     // celular em paisagem
+  CAMERA_ZOOM_PORTRAIT: 1.72,    // aproximação com o celular em pé (tela estreita)
+  CAMERA_PLAY_TILT: 61,         // inclinação durante a partida (menor = vê mais o rosto dos bonecos)
   CAMERA_FOLLOW: 6,             // rapidez com que a câmera acompanha o jogador
   MAX_PIXEL_RATIO: 2,           // limita a resolução em telas de alta densidade (celular)
   SHADOW_MAP_SIZE: 1024,
@@ -123,10 +124,10 @@ export const THEMES = [
   {
     name: 'Gramado',
     hazard: 'mud', tip: 'A lama deixa todo mundo lento.',
-    background: 0x161a36, base: 0x39457e,
-    floor: ['#74d680', '#63c871'],
-    wall: 0x4f63d2, wallTop: 0x7d92ff, border: 0x3b4a9c, borderTop: 0x5567c9,
-    block: ['#f2a03d', '#d97f1e', '#ffc56b'],      // fundo, moldura, brilho
+    background: 0x030811, base: 0x1a2330,
+    floor: ['#548b31', '#649c37'],
+    wall: 0x343844, wallTop: 0x80828b, border: 0x1b212a, borderTop: 0x394250,
+    block: ['#9c5020', '#dd8b45', '#ffcd82'],      // fundo, moldura, brilho
     debris: [0xf2a03d, 0xd97f1e, 0xffc56b, 0x8a5a1e],
   },
   {

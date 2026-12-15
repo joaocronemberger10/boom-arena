@@ -139,6 +139,8 @@ export class Input {
 
   _keyDown(e) {
     if (this.onAnyInput) this.onAnyInput();
+    if (e.target.closest('dialog') ||
+        (e.target.closest('button') && ['Enter', 'Space'].includes(e.code))) return;
     if (KEY_DIRS[e.code]) {
       e.preventDefault();
       if (!this.held.includes(e.code)) this.held.push(e.code);

@@ -1,25 +1,16 @@
 // ============================================================================
 // map.js — Arena: grade lógica + cenário 3D (chão, paredes e blocos).
-// Tudo é feito por código com formas simples; paredes e blocos usam
-// InstancedMesh para manter poucas chamadas de desenho (leve no celular).
+// Paredes e blocos usam InstancedMesh para manter poucas chamadas de desenho.
 // ============================================================================
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { addStands, drawPitch, drawCrate, texture, steel } from './stadium.js';
 import { CONFIG, THEMES } from './config.js';
 
 /** Tipos de célula da grade. */
 export const CELL = { EMPTY: 0, WALL: 1, BLOCK: 2 };
 
 const { COLS, ROWS } = CONFIG;
-
-/** Cria uma textura a partir de um canvas desenhado por código. */
-function canvasTexture(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 export class GameMap {
   constructor(scene) {
@@ -31,6 +22,7 @@ export class GameMap {
     this._m4 = new THREE.Matrix4();
     this._zero = new THREE.Matrix4().makeScale(0, 0, 0);
 
+    addStands(this.group);
     this._buildGround();
     this._buildWalls();
     this._buildBlocks();
@@ -191,10 +183,10 @@ export class GameMap {
   // --------------------------------------------------------------- cenário
 
   _buildGround() {
-    // Chão quadriculado: uma única textura em canvas, redesenhada a cada cenário.
+    // Chão: uma única textura em canvas, redesenhada a cada cenário.
     this.floorCanvas = document.createElement('canvas');
-    this.floorCanvas.width = COLS * 32;
-    this.floorCanvas.height = ROWS * 32;
+    this.floorCanvas.width = COLS * 80;
+    this.floorCanvas.height = ROWS * 80;
     this.floorTex = new THREE.CanvasTexture(this.floorCanvas);
     this.floorTex.colorSpace = THREE.SRGBColorSpace;
     const floor = new THREE.Mesh(
@@ -207,7 +199,7 @@ export class GameMap {
 
     // Base em volta da arena, para o cenário não "flutuar" no vazio.
     this.baseMat = new THREE.MeshStandardMaterial({ color: 0x39457e, roughness: 0.8 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(COLS + 0.6, 0.6, ROWS + 0.6), this.baseMat);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(COLS + 0.08, 0.6, ROWS + 0.08), this.baseMat);
     base.position.y = -0.305;
     base.receiveShadow = true;
     this.group.add(base);
@@ -218,20 +210,9 @@ export class GameMap {
    * e dos blocos. Nada é recriado, só recolorido — é instantâneo.
    */
   setTheme(theme) {
+    if (this.theme === theme) return;
     this.theme = theme;
-    const px = 32;
-
-    // Chão
-    const g = this.floorCanvas.getContext('2d');
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        g.fillStyle = theme.floor[(r + c) % 2];
-        g.fillRect(c * px, r * px, px, px);
-        g.fillStyle = 'rgba(255,255,255,0.07)';
-        g.fillRect(c * px, r * px, px, 2);
-        g.fillRect(c * px, r * px, 2, px);
-      }
-    }
+    drawPitch(this.floorCanvas, theme, this.wallCells);
     this.floorTex.needsUpdate = true;
     this.baseMat.color.set(theme.base);
 
@@ -246,16 +227,7 @@ export class GameMap {
     this.wallTop.instanceColor.needsUpdate = true;
 
     // Blocos destrutíveis ("caixote" desenhado por código)
-    const b = this.blockCanvas.getContext('2d');
-    const [fundo, moldura, brilho] = theme.block;
-    b.fillStyle = fundo; b.fillRect(0, 0, 64, 64);
-    b.fillStyle = moldura;
-    b.fillRect(0, 0, 64, 7); b.fillRect(0, 57, 64, 7);
-    b.fillRect(0, 0, 7, 64); b.fillRect(57, 0, 7, 64);
-    b.strokeStyle = moldura; b.lineWidth = 7;
-    b.beginPath(); b.moveTo(6, 6); b.lineTo(58, 58); b.stroke();
-    b.fillStyle = brilho;
-    b.fillRect(7, 7, 50, 3);
+    drawCrate(this.blockCanvas, theme.block);
     this.blockTex.needsUpdate = true;
   }
 
@@ -266,21 +238,24 @@ export class GameMap {
         if (this.isFixedWall(col, row)) cells.push({ col, row });
 
     const corpo = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1, 0.56, 1),
+      new RoundedBoxGeometry(.97, .57, .97, 1, .075),
       new THREE.MeshStandardMaterial({ roughness: 0.7 }),
       cells.length
     );
     const tampa = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.9, 0.12, 0.9),
-      new THREE.MeshStandardMaterial({ roughness: 0.5 }),
+      new RoundedBoxGeometry(.94, .17, .94, 1, .065),
+      new THREE.MeshStandardMaterial({ roughness: .46, map: texture(128, steel) }),
       cells.length
     );
     const pos = new THREE.Vector3();
     const cor = new THREE.Color();
     cells.forEach(({ col, row }, i) => {
       this.cellToWorld(col, row, pos);
-      corpo.setMatrixAt(i, this._m4.makeTranslation(pos.x, 0.28, pos.z));
-      tampa.setMatrixAt(i, this._m4.makeTranslation(pos.x, 0.61, pos.z));
+      const edge = !col || !row || col === COLS - 1 || row === ROWS - 1;
+      const height = edge ? .46 : 1;
+      this._m4.makeScale(1, height, 1);
+      corpo.setMatrixAt(i, this._m4.setPosition(pos.x, .28 * height, pos.z));
+      tampa.setMatrixAt(i, this._m4.setPosition(pos.x, .61 * height, pos.z));
       corpo.setColorAt(i, cor.set(0xffffff));
       tampa.setColorAt(i, cor.set(0xffffff));
     });
@@ -297,12 +272,12 @@ export class GameMap {
   _buildBlocks() {
     // A textura dos blocos é desenhada em setTheme().
     this.blockCanvas = document.createElement('canvas');
-    this.blockCanvas.width = this.blockCanvas.height = 64;
+    this.blockCanvas.width = this.blockCanvas.height = 128;
     this.blockTex = new THREE.CanvasTexture(this.blockCanvas);
     this.blockTex.colorSpace = THREE.SRGBColorSpace;
     const tex = this.blockTex;
     this.blocks = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(0.9, 0.6, 0.9),
+      new RoundedBoxGeometry(.89, .62, .89, 1, .035),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }),
       COLS * ROWS
     );

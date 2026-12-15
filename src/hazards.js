@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { CONFIG, DIRS } from './config.js';
 import { CELL } from './map.js';
+import { texture, mud } from './stadium.js';
 import { GridMover } from './mover.js';
 
 const { COLS, ROWS } = CONFIG;
@@ -56,7 +57,7 @@ export class HazardManager {
       fogo: new THREE.SphereGeometry(0.3, 14, 10),
     };
     this.mat = {
-      lama: std({ color: 0x5b3a1e, roughness: 0.35 }),
+      lama: std({ map: texture(128, mud), alphaTest: .46, roughness: .28 }),
       gelo: std({ color: 0x58c4ff, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.85 }),
       placa: std({ color: 0x3d2a17, roughness: 0.9 }),
       espinho: std({ color: 0xe9e2d0, roughness: 0.3, metalness: 0.4 }),

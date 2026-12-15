@@ -39,6 +39,13 @@ export class ParticleSystem {
     grad.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, 64, 64);
+    if (!additive) {
+      g.clearRect(0, 0, 64, 64);
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.moveTo(4, 7); g.lineTo(49, 19); g.lineTo(60, 56); g.lineTo(5, 43);
+      g.fill();
+    }
 
     const mat = new THREE.PointsMaterial({
       size,

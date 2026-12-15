@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 -22 520 362">
+  <defs>
+    <linearGradient id="silver" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#f5faff"/><stop offset="1" stop-color="#b4c6df"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff598"/><stop offset=".18" stop-color="#ffdf39"/><stop offset=".64" stop-color="#ffb606"/><stop offset="1" stop-color="#ff8500"/>
+    </linearGradient>
+    <radialGradient id="flare">
+      <stop stop-color="white"/><stop offset=".18" stop-color="#ffff78"/><stop offset=".46" stop-color="#ff9000" stop-opacity=".8"/><stop offset="1" stop-color="#f30" stop-opacity="0"/>
+    </radialGradient>
+    <g id="boom" fill-rule="evenodd">
+      <path d="M0 0H85L103 16V48L90 60L104 72V106L86 122H0ZM36 26V49H64L68 45V30L64 26ZM36 73V96H65L69 92V77L65 73Z"/>
+      <path d="M133 0H199L220 20V102L199 122H133L112 102V20ZM154 29L149 34V88L154 93H178L183 88V34L178 29Z"/>
+      <path d="M288 -1A60 62 0 1 0 288 123A60 62 0 1 0 288 -1ZM288 30A23 31 0 1 1 288 92A23 31 0 1 1 288 30Z"/>
+      <path d="M356 0H398L419 49L440 0H482V122H447V56L427 103H411L391 56V122H356Z"/>
+    </g>
+    <path id="a" fill-rule="evenodd" d="M0 112L22 0H79L101 112H66L63 92H38L35 112ZM42 67H59L51 19Z"/>
+    <g id="arena" fill-rule="evenodd">
+      <use xlink:href="#a"/>
+      <path d="M105 112V0H182L199 17V61L184 76L203 112H166L151 80H138V112ZM138 26V54H161L166 49V31L161 26Z"/>
+      <path d="M208 0H292V26H241V43H286V68H241V86H292V112H208Z"/>
+      <path d="M300 112V0H334L365 56V0H396V112H363L331 54V112Z"/>
+      <use xlink:href="#a" x="400"/>
+    </g>
+  </defs>
+  <g transform="translate(38 70) rotate(-4 240 120) skewX(-10)" stroke-linejoin="round">
+    <g transform="translate(4 0) scale(.97 1)">
+      <use xlink:href="#boom" stroke="#030912" stroke-width="12" y="6"/>
+      <use xlink:href="#boom" fill="#53637d" y="7"/>
+      <use xlink:href="#boom" fill="url(#silver)" stroke="white" stroke-width="2"/>
+    </g>
+    <g transform="translate(-6 131) scale(.98 1)">
+      <use xlink:href="#arena" stroke="#050a14" stroke-width="12" y="6"/>
+      <use xlink:href="#arena" fill="#b54300" stroke="#b54300" stroke-width="2" y="7"/>
+      <use xlink:href="#arena" fill="url(#gold)" stroke="#ffe471" stroke-width="2"/>
+    </g>
+    <path d="M287 0 Q292 -31 319 -35" fill="none" stroke="#ffae19" stroke-width="8"/>
+    <path d="M287 0 Q292 -31 319 -35" fill="none" stroke="#fff5bc" stroke-width="3"/>
+    <path d="M263 2L265 -11L273 -15L299 -13L303 -8L301 4Z" fill="white"/>
+    <circle cx="319" cy="-35" r="44" fill="url(#flare)"/>
+    <path d="M319 -73L324 -44L348 -59L331 -39L363 -33L329 -30L339 -7L320 -26L303 -18L310 -33L278 -45L313 -42Z" fill="#ffdf39"/>
+    <path d="M318 -55L323 -39L343 -32L323 -32L323 -22L316 -32L303 -38L316 -38Z" fill="white"/>
+  </g>
+</svg>

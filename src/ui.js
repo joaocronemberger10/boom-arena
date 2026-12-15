@@ -12,7 +12,7 @@ export class UI {
     this.hudBar = $('hud');
     this.overlay = $('overlay');
     this.toastEl = $('toast');
-    this.muteBtn = $('btn-mute');
+    this.muteButtons = document.querySelectorAll('[data-action="mute"]');
     this.specialChip = $('chip-special');
     this.specialText = $('hud-special');
     this.detonateBtn = $('btn-detonate');
@@ -23,6 +23,22 @@ export class UI {
     this.handlers = {};
     this._last = {};          // últimos valores exibidos (evita mexer no DOM à toa)
     this._toastTimer = 0;
+
+    const guide = $('guide');
+    this.on('help', () => guide.showModal());
+    const fullscreen = document.querySelector('[data-action="fullscreen"]');
+    fullscreen.hidden = !document.fullscreenEnabled;
+    this.on('fullscreen', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        fullscreen.hidden = true;
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullscreen.setAttribute('aria-pressed', String(!!document.fullscreenElement));
+    });
 
     // Qualquer elemento com data-action="..." dispara o handler correspondente.
     document.querySelectorAll('[data-action]').forEach((el) => {
@@ -128,7 +144,9 @@ export class UI {
   }
 
   setMuted(muted) {
-    this.muteBtn.textContent = muted ? '🔇' : '🔊';
-    this.muteBtn.setAttribute('aria-pressed', String(muted));
+    for (const btn of this.muteButtons) {
+      btn.querySelector('use').setAttribute('href', muted ? '#silent' : '#volume');
+      btn.setAttribute('aria-pressed', String(muted));
+    }
   }
 }

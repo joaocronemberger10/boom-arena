@@ -46,6 +46,12 @@ export function normalizeModel(model, height) {
   model.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true;
+      // Luz de preenchimento para manter os uniformes visíveis contra o gramado.
+      if (o.material.isMeshStandardMaterial && o.material.map) {
+        o.material.emissiveMap = o.material.map;
+        o.material.emissive.set(0xfff5ed);
+        o.material.emissiveIntensity = .65;
+      }
       o.frustumCulled = false;   // malhas com esqueleto podem "sumir" sem isto
     }
   });

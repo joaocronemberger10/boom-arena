@@ -1,7 +1,21 @@
 # Boom Arena
 
 Jogo de arena com bombas em 3D para navegador, feito com HTML + JavaScript puro (módulos ES) e
-[Three.js](https://threejs.org/) via CDN. Não tem build, npm nem terminal: basta servir os arquivos.
+[Three.js](https://threejs.org/) 0.160.0 incluído em `vendor/three`. Basta servir os arquivos.
+
+## Instalar no celular
+
+Abra [Boom Arena](https://joaocronemberger10.github.io/bomberman/) no navegador.
+
+- iPhone — no Safari, use Compartilhar → Adicionar à Tela de Início. Se aparecer, ative Abrir como App da Web.
+- Android — no Chrome, abra o menu ⋮ e escolha Instalar app ou Adicionar à tela inicial.
+
+Abra pelo ícone com internet na primeira vez. Em **Como jogar**, aguarde a mensagem
+“Pronto para jogar offline”. Se limpar os dados do site, abra novamente com internet.
+
+O cache offline funciona em HTTPS. Ao publicar alterações, atualize a versão do
+cache em `sw.js` e mantenha a lista de arquivos em dia. A nova versão assume
+quando todas as abas do jogo e o app anterior forem fechados.
 
 ## Como publicar no GitHub Pages
 
@@ -94,8 +108,8 @@ fogo atingem qualquer um. Na segunda volta (fases 7 a 12) os perigos são mais n
   - Perfurante: a chama atravessa vários blocos em linha.
   - Mega: a chama vai até a parede.
 
-Durante a partida a câmera se aproxima e acompanha o jogador; na tela inicial mostra a arena
-inteira. A aproximação se ajusta em `CAMERA_ZOOM` (tela deitada/computador),
+Durante a partida a câmera acompanha o jogador, indicado pela seta azul.
+Ajuste a aproximação em `CAMERA_ZOOM` (computador), `CAMERA_ZOOM_MOBILE` (celular deitado),
 `CAMERA_ZOOM_PORTRAIT` (celular em pé) e `CAMERA_PLAY_TILT` (inclinação), no `src/config.js`.
 
 O conteúdo de cada fase fica na função `levelSetup()` e as cores dos cenários em `THEMES`,
@@ -118,6 +132,8 @@ style.css         estilos (responsivo, tela cheia)
 src/config.js     TODOS os parâmetros do jogo (arena, pavio, velocidades, fases, cenários)
 src/game.js       cena, câmera, regras e laço principal
 src/map.js        arena: grade, paredes, blocos e porta de saída
+src/stadium.js    arquibancadas, refletores e texturas da arena
+src/flame.js      shader das explosões
 src/player.js     jogador: modelo GLB, animações e movimento
 src/bombs.js      bombas, explosões e reação em cadeia
 src/enemies.js    rivais (modelos GLB), monstros e IA

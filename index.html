@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#161a36">
+  <meta name="theme-color" content="#060e1b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Boom Arena</title>
@@ -16,12 +16,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="style.css">
 
-  <!-- Three.js via CDN com versão fixa (sem build, sem npm). -->
+  <!-- Three.js 0.160.0 local para uso offline. -->
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/": "./vendor/three/"
     }
   }
   </script>
@@ -29,22 +29,39 @@
 <body>
   <canvas id="game"></canvas>
 
-  <!-- HUD: vidas, bombas, alcance, fase, tempo e pontuação -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="volume" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M2 9h4l6-5v16l-6-5H2z"/>
+      <path d="M15 8q4 4 0 8m3-11q7 7 0 14"/>
+    </symbol>
+    <symbol id="silent" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M2 9h4l6-5v16l-6-5H2z"/>
+      <path d="m16 9 6 6m0-6-6 6"/>
+    </symbol>
+    <symbol id="pad" viewBox="0 0 24 24">
+      <path d="M6 6h12c2 0 3 3 4 10s-5 1-6-1H8c-1 2-7 8-6 1S4 6 6 6Z"/>
+      <path d="M6 10.5h4M8 8.5v4M15 11.5h.1M18 9h.1"/>
+    </symbol>
+    <symbol id="cup" viewBox="0 0 24 24">
+      <path d="M6 3h12v5c0 9-12 9-12 0zM6 5H2q0 6 6 6m10-6h4q0 6-6 6m-4 4v5m-4 1h8"/>
+    </symbol>
+  </svg>
   <header id="hud">
     <div class="hud-group">
-      <div class="chip" title="Vidas"><span class="ico">❤️</span><b id="hud-lives">3</b></div>
-      <div class="chip" title="Bombas"><span class="ico">💣</span><b id="hud-bombs">1</b></div>
-      <div class="chip" title="Alcance"><span class="ico">🔥</span><b id="hud-range">2</b></div>
+      <img class="mini-logo" src="assets/ui/boom-arena.svg" alt="Boom Arena">
+      <div class="chip" title="Vidas"><svg viewBox="0 0 24 24" fill="#ff4149"><path d="M12 22C-12 6 9 -2 12 7c3-9 24-1 0 15"/></svg><b id="hud-lives">3</b></div>
+      <div class="chip" title="Bombas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="14" r="8"/><path d="m11 6 3-4 5 4-4 4z"/><path fill="#ffd040" d="M20 0v3h4l-3 2 1 3-4-4z"/><path stroke="#455369" stroke-width="2" fill="none" d="M5 14q0-4 4-5"/></svg><b id="hud-bombs">1</b></div>
+      <div class="chip" title="Alcance"><svg viewBox="0 0 24 24" fill="#ff701b"><path d="M10 1q4 5-2 10l-2-4c-13 22 28 20 11-1v5Q16 4 10 1"/><path fill="#ffe245" d="M12 12c-14 15 14 12 0 0"/></svg><b id="hud-range">2</b></div>
       <div class="chip special" id="chip-special" title="Bomba especial" hidden><b id="hud-special"></b></div>
     </div>
-    <div class="hud-group">
+    <div class="hud-group clock">
       <div class="chip" title="Fase"><span class="lbl">FASE</span><b id="hud-level">1</b></div>
-      <div class="chip" title="Tempo"><span class="ico">⏱️</span><b id="hud-time">3:00</b></div>
-      <div class="chip" title="Pontuação"><span class="ico">⭐</span><b id="hud-score">0</b></div>
+      <div class="chip" title="Tempo"><b id="hud-time">3:00</b></div>
     </div>
     <div class="hud-group">
-      <button id="btn-mute" class="icon-btn" data-action="mute" aria-label="Som">🔊</button>
-      <button id="btn-pause" class="icon-btn" data-action="pause" aria-label="Pausar">⏸</button>
+      <div class="chip" title="Pontuação"><svg viewBox="0 0 24 24" fill="#ffc72a"><path d="M12 1l3.3 7 8 1-5.8 5.6 1.5 8-7-4-7 4 1.5-8L.7 9l8-1z"/></svg><b id="hud-score">0</b></div>
+      <button id="btn-mute" class="icon-btn" data-action="mute" aria-label="Silenciar"><svg class="icon"><use href="#volume"/></svg></button>
+      <button id="btn-pause" class="icon-btn" data-action="pause" aria-label="Pausar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
     </div>
   </header>
 
@@ -76,22 +93,37 @@
   <!-- Telas: início, pausa, fase concluída e fim de jogo -->
   <div id="overlay" class="visible">
     <section class="screen menu active" data-screen="menu">
-      <h1 class="sr-only">Boom Arena</h1>
-      <img class="menu-art" src="assets/ui/capa.webp" alt="" width="852" height="1108">
-      <div class="menu-body">
-        <p class="pill">12 FASES • CENÁRIOS DIFERENTES</p>
-        <p class="tagline">Exploda blocos. Derrote inimigos.<br>Encontre a saída.</p>
-        <button class="btn primary play" data-action="play"><span class="tri" aria-hidden="true"></span>JOGAR AGORA</button>
-        <p class="record"><span class="trofeu" aria-hidden="true">🏆</span> RECORDE <b data-field="best">0</b></p>
-        <ul class="howto">
-          <li class="only-touch"><span class="ico" aria-hidden="true">🕹️</span><div><b>Mover</b><small>Joystick à esquerda</small></div></li>
-          <li class="only-touch"><span class="ico" aria-hidden="true">💣</span><div><b>Soltar bomba</b><small>Botão à direita</small></div></li>
-          <li class="only-keys"><span class="ico" aria-hidden="true">🕹️</span><div><b>Mover</b><small>Setas ou WASD</small></div></li>
-          <li class="only-keys"><span class="ico" aria-hidden="true">💣</span><div><b>Soltar bomba</b><small>Espaço</small></div></li>
-        </ul>
-        <p class="extra only-keys"><kbd>E</kbd> detonar bomba remota &nbsp; <kbd>P</kbd> pausar</p>
-        <p class="rotate-tip"><span aria-hidden="true">🔄</span> Gire o celular para ampliar a arena</p>
+      <div class="menu-top">
+        <div class="record"><svg class="icon"><use href="#cup"/></svg>RECORDE <b data-field="best">0</b></div>
+        <button class="icon-btn" data-action="mute" aria-label="Silenciar"><svg class="icon"><use href="#volume"/></svg></button>
+        <button class="icon-btn" data-action="fullscreen" aria-label="Tela cheia" hidden>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
       </div>
+      <div class="menu-body">
+        <h1><img src="assets/ui/boom-arena.svg" alt="Boom Arena"></h1>
+        <p class="edition">12 FASES <span>★</span> 6 CHEFÕES</p>
+        <button class="btn primary play" data-action="play"><span class="tri" aria-hidden="true"></span>JOGAR AGORA</button>
+        <button class="btn instructions" data-action="help"><svg class="icon"><use href="#pad"/></svg>COMO JOGAR</button>
+      </div>
+      <dialog id="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">Como jogar</h2>
+        <p>Exploda os caixotes para achar a saída e coletar poderes. Derrote todos os rivais e entre na saída verde. A cada duas fases, enfrente um chefão.</p>
+        <dl class="stats only-keys">
+          <div><dt>Mover</dt><dd>Setas ou WASD</dd></div>
+          <div><dt>Soltar bomba</dt><dd>Espaço</dd></div>
+          <div><dt>Detonar bomba remota</dt><dd>E</dd></div>
+          <div><dt>Pausar</dt><dd>P ou Esc</dd></div>
+        </dl>
+        <dl class="stats only-touch">
+          <div><dt>Mover</dt><dd>Joystick à esquerda</dd></div>
+          <div><dt>Soltar bomba</dt><dd>Botão à direita</dd></div>
+          <div><dt>Bomba remota</dt><dd>Toque em Detonar</dd></div>
+          <div><dt>Pausar</dt><dd>Botão de pausa</dd></div>
+        </dl>
+        <p id="offline-status" role="status" hidden></p>
+        <form method="dialog"><button class="btn primary">Voltar</button></form>
+      </dialog>
     </section>
 
     <section class="screen" data-screen="paused">
@@ -134,5 +166,17 @@
   </div>
 
   <script type="module" src="src/game.js"></script>
+  <script>
+    // No servidor local, mantenha a edição sem cache persistente.
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      const status = document.getElementById('offline-status');
+      status.hidden = false;
+      status.textContent = 'Preparando o jogo para uso offline…';
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => { status.textContent = 'Pronto para jogar offline.'; })
+        .catch(() => { status.textContent = 'O modo offline está indisponível.'; });
+    }
+  </script>
 </body>
 </html>
