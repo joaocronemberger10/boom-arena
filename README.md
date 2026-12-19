@@ -5,7 +5,7 @@ Jogo de arena com bombas em 3D para navegador, feito com HTML + JavaScript puro 
 
 ## Instalar no celular
 
-Abra [Boom Arena](https://joaocronemberger10.github.io/bomberman/) no navegador.
+Abra [Boom Arena](https://joaocronemberger10.github.io/boom-arena/) no navegador.
 
 - iPhone — no Safari, use Compartilhar → Adicionar à Tela de Início. Se aparecer, ative Abrir como App da Web.
 - Android — no Chrome, abra o menu ⋮ e escolha Instalar app ou Adicionar à tela inicial.
