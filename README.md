@@ -25,7 +25,7 @@
 
 ## Em movimento
 
-![Partida de Boom Arena, da primeira fase ao Dragão de Lava](docs/screenshots/demo.gif)
+<p align="center"><img src="docs/screenshots/demo.gif" alt="Partida de Boom Arena, da primeira fase ao Dragão de Lava" width="100%" /></p>
 
 ## Sobre
 
