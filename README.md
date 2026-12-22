@@ -1,66 +1,53 @@
+<div align="center">
+
 # Boom Arena
 
-Jogo de arena com bombas em 3D para navegador, feito com HTML + JavaScript puro (módulos ES) e
-[Three.js](https://threejs.org/) 0.160.0 incluído em `vendor/three`. Basta servir os arquivos.
+**Bombas, rivais e chefões em uma arena 3D, direto no navegador.**
 
-## Instalar no celular
+12 fases, 6 cenários e 6 chefões. Joga no computador ou no celular, até sem internet.
 
-Abra [Boom Arena](https://joaocronemberger10.github.io/boom-arena/) no navegador.
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?logo=javascript&logoColor=black) ![Three.js](https://img.shields.io/badge/Three.js-0.160-000000?logo=threedotjs&logoColor=white) ![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8?logo=pwa&logoColor=white) ![Build](https://img.shields.io/badge/Build-nenhum-2EA44F)
 
-- iPhone — no Safari, use Compartilhar → Adicionar à Tela de Início. Se aparecer, ative Abrir como App da Web.
-- Android — no Chrome, abra o menu ⋮ e escolha Instalar app ou Adicionar à tela inicial.
+[**Jogar agora**](https://joaocronemberger10.github.io/boom-arena/) · [Recursos](#recursos) · [Controles](#controles) · [Guia de desenvolvimento](docs/desenvolvimento.md)
 
-Abra pelo ícone com internet na primeira vez. Em **Como jogar**, aguarde a mensagem
-“Pronto para jogar offline”. Se limpar os dados do site, abra novamente com internet.
+</div>
 
-O cache offline funciona em HTTPS. Ao publicar alterações, atualize a versão do
-cache em `sw.js` e mantenha a lista de arquivos em dia. A nova versão assume
-quando todas as abas do jogo e o app anterior forem fechados.
+---
 
-## Como publicar no GitHub Pages
+![Partida na primeira fase do Boom Arena](docs/screenshots/gameplay.jpg)
 
-1. No repositório, abra **Settings > Pages**.
-2. Em **Build and deployment > Source**, escolha **Deploy from a branch**.
-3. Em **Branch**, selecione **main** e a pasta **/ (root)**, e clique em **Save**.
-4. Aguarde cerca de um minuto. O jogo ficará em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+<details>
+<summary>Ver a tela inicial</summary>
 
-> O código precisa estar no branch escolhido. Se ele ainda estiver em outro branch, leve-o para o
-> `main` primeiro (ou selecione esse outro branch no passo 3).
-> Abrir o `index.html` direto do disco (`file://`) não funciona, porque módulos ES exigem um servidor.
+![Tela inicial do Boom Arena](docs/screenshots/capa.jpg)
 
-## Onde colocar o personagem (`player.glb`)
+</details>
 
-Salve o modelo exportado do Meshy (formato **GLB**, com animações) em:
+## Sobre
 
-```
-assets/models/player.glb
-```
+Jogo de arena feito com JavaScript puro e Three.js, sem framework nem etapa de build. Basta servir os arquivos.
 
-- O repositório já traz um `player.glb` (gerado no Meshy, com as animações `Idle`, `Walk` e `Death`).
-  Para trocar de personagem, basta substituir o arquivo.
-- Se o arquivo não existir, o jogo usa um personagem provisório e funciona normalmente.
-- O modelo é redimensionado sozinho para caber em uma célula. Para ajustar, edite `src/config.js`:
-  - `PLAYER_MODEL_PATH`: caminho do arquivo.
-  - `PLAYER_SCALE`: escala extra (1 = tamanho padrão).
-  - `PLAYER_ROTATION_OFFSET`: use `Math.PI` se o personagem aparecer de costas.
-- As animações são encontradas pelo nome, sem diferenciar maiúsculas: `idle`, `walk`/`run` e `death`/`die`.
-  Se o arquivo tiver uma única animação, ela é usada para andar. O que faltar é animado por código.
+> **In English:** a 3D bomb-arena browser game with 12 stages, 6 themed worlds and 6 bosses. Plain JavaScript and Three.js, installable and playable offline.
 
-### Rivais
+## Recursos
 
-Os rivais usam modelos próprios em `assets/models/` (caminhos em `ENEMY_MODEL_PATHS`, no
-`src/config.js`) e só precisam de uma animação de caminhada:
+- **12 fases em 6 cenários**, cada um com um perigo próprio.
+- **6 chefões** com poderes diferentes, que ficam mais agressivos com metade da vida.
+- **Rivais com IA** que soltam bombas, perseguem e fogem das explosões.
+- **Som gerado por código:** efeitos e trilha eletrônica feitos com WebAudio.
+- **Controles de toque** e layout para celular em pé ou deitado.
+- **Instalável:** funciona offline depois do primeiro carregamento.
 
-| Arquivo | Comportamento | Aparece |
-| ------- | ------------- | ------- |
-| `enemy_flamengo.glb` | básico | desde a fase 1 |
-| `enemy_fluminense.glb` | mais rápido | a partir da fase 2 |
-| `enemy_botafogo.glb` | persegue o jogador | a partir da fase 3 |
+## Controles
 
-Se um arquivo faltar, aquele rival usa um boneco provisório. A altura dos modelos se ajusta em
-`ENEMY_HEIGHT` (rivais) e `PLAYER_HEIGHT` (jogador).
+| Ação   | Teclado          | Celular                 |
+| ------ | ---------------- | ----------------------- |
+| Mover  | Setas ou WASD    | Joystick à esquerda     |
+| Bomba  | Espaço           | Botão de bomba à direita |
+| Detonar bomba remota | E | Botão DETONAR (aparece quando há bomba remota) |
+| Pausar | P ou Esc         | Botão ⏸ no topo         |
 
-## Como se joga
+## Fases, chefões e itens
 
 Elimine todos os rivais e monstros para abrir a saída, que fica escondida sob um dos blocos.
 São **12 fases** e o cenário muda a cada uma, passando por 6 cenários (Gramado, Deserto,
@@ -115,14 +102,15 @@ Ajuste a aproximação em `CAMERA_ZOOM` (computador), `CAMERA_ZOOM_MOBILE` (celu
 O conteúdo de cada fase fica na função `levelSetup()` e as cores dos cenários em `THEMES`,
 ambos em `src/config.js`.
 
-## Controles
+## Rodar localmente
 
-| Ação   | Teclado          | Celular                 |
-| ------ | ---------------- | ----------------------- |
-| Mover  | Setas ou WASD    | Joystick à esquerda     |
-| Bomba  | Espaço           | Botão de bomba à direita |
-| Detonar bomba remota | E | Botão DETONAR (aparece quando há bomba remota) |
-| Pausar | P ou Esc         | Botão ⏸ no topo         |
+```bash
+git clone https://github.com/joaocronemberger10/boom-arena.git
+cd boom-arena
+python3 -m http.server 8000
+```
+
+Abra `http://localhost:8000`. Abrir o `index.html` direto do disco não funciona, porque módulos ES exigem um servidor.
 
 ## Estrutura
 
@@ -152,3 +140,15 @@ assets/sounds/    reservado (sons e músicas atuais são gerados por código)
 assets/icons/     ícones do app
 assets/ui/        arte da tela de entrada
 ```
+
+## Autor
+
+**João Cronemberger**, engenheiro civil, pós-graduando em IA e Machine Learning e fundador da [StudioUIX](https://studiouix.com).
+
+[Site](https://joaocronemberger.app) · [GitHub](https://github.com/joaocronemberger10) · [Instagram](https://instagram.com/joao_cronemberger) · [contato@studiouix.com](mailto:contato@studiouix.com)
+
+## Licença
+
+© 2026 João Cronemberger. Todos os direitos reservados. O código está público para fins de portfólio; uso, cópia ou redistribuição dependem de autorização.
+
+Three.js (MIT) e as fontes Barlow mantêm suas próprias licenças, incluídas no repositório. Projeto de fã, sem vínculo com os clubes citados.
