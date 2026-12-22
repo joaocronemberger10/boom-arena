@@ -23,6 +23,10 @@
 
 </details>
 
+## Em movimento
+
+![Partida de Boom Arena, da primeira fase ao Dragão de Lava](docs/screenshots/demo.gif)
+
 ## Sobre
 
 Jogo de arena feito com JavaScript puro e Three.js, sem framework nem etapa de build. Basta servir os arquivos.
